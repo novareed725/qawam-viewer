@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>قوام — صفحة الطفل</title>
+<style>
+@font-face{font-family:'Cairo';src:url('https://fonts.gstatic.com/s/cairo/v28/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hOA-W1ToLQ-HmkA.woff2') format('woff2');font-weight:200 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f2ea;color:#1b2a27;font-family:'Cairo',system-ui,sans-serif;font-size:14.5px;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 32px}
+.tbar{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#0e4f45,#136b5c);color:#fff;position:sticky;top:0;z-index:5}
+.tbar .mark{width:26px;height:26px;border-radius:8px;background:#e9a23b}
+.tbar .t{font-size:18px;font-weight:800}
+.tbar .lbl{font-size:12px;opacity:.8}
+.card{background:#fff;border:1px solid #e7e1d5;border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(18,33,30,.05),0 6px 18px rgba(18,33,30,.06);margin-top:12px}
+.tint{border:0;border-inline-start:5px solid #2fbf9b;background:#e4f6f0}
+.tint.sky{border-inline-start-color:#2d8cdb;background:#e6f1fc}
+.tint.violet{border-inline-start-color:#6c5ce7;background:#eeecfd}
+.tint.sand{border-inline-start-color:#b8842b;background:#fbf1dc}
+.h1{font-size:26px;font-weight:800;margin:0}
+.h2{font-size:18px;font-weight:700;margin:0}
+.small{font-size:12px;color:#6d7c78}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:#fff;border:1px solid #e7e1d5;border-radius:14px;padding:12px;text-align:center}
+.stat .k{font-size:12px;color:#6d7c78}
+.stat .v{font-size:20px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;background:#e4f6ec;color:#1f8a54}
+.chip.warn{background:#fbf1d9;color:#c98a00}
+.chip.danger{background:#fbe9e7;color:#c0392b}
+.chip.grey{background:#eeeee9;color:#6d7c78}
+.row{display:flex;align-items:center;gap:8px}
+.row.sb{justify-content:space-between}
+hr{border:0;border-top:1px solid #e7e1d5;margin:12px 0}
+ul{margin:6px 0 0;padding-inline-start:18px;line-height:1.9}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.foot{text-align:center;font-size:12px;color:#6d7c78;margin-top:18px}
+.err{background:#fbe9e7;color:#c0392b;border-radius:14px;padding:14px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="tbar"><span class="mark"></span><div><div class="t">قوام</div><div class="lbl">صفحة الطفل</div></div></div>
+<div class="wrap" id="app"><div class="card">جارٍ التحميل…</div></div>
+<script>
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');var p=s.length%4;if(p)s+='='.repeat(4-p);return decodeURIComponent(escape(atob(s)))}
+function b64e(str){return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function statusOf(z){if(z==null)return{t:'لا يوجد',c:'grey'};if(Math.abs(z)<=1)return{t:'سليم',c:''};if(Math.abs(z)<=2)return{t:'متابعة',c:'warn'};return{t:'مراجعة',c:'danger'}}
+var raw=location.hash.replace(/^#/,'');
+var data=null;
+try{var m=/d=([^&]+)/.exec(raw);if(m)data=JSON.parse(b64d(m[1]))}catch(e){}
+var app=document.getElementById('app');
+if(!data){app.innerHTML='<div class="err">الكود غير صالح. امسح كود التقرير تاني.</div>';}
+else{
+ var st=statusOf(data.z);
+ var tests=(data.t||[]).map(function(x){return '<div class="card tint '+(x[1]===null?'sand':'sky')+'" style="padding:12px"><div class="small" style="color:#1b2a27;font-weight:700">'+x[0]+'</div><div class="h2 num" style="margin-top:2px">'+(x[1]===null?'—':x[1])+' <span class="small">'+x[2]+'</span></div><div class="small">'+(x[1]===null?'لم يتم':'المحاولات: '+x[3])+'</div></div>'}).join('');
+ var rows=(data.m||[]).map(function(r){return '<div class="row sb" style="padding:9px 0;border-bottom:1px solid #e7e1d5"><div><div style="font-weight:700"><span class="num">'+r[1]+'</span> سم · <span class="num">'+r[2]+'</span> كجم</div><div class="small">'+r[0]+'</div></div><span class="chip grey">'+r[0].slice(0,4)+'</span></div>'}).join('');
+ var html=''+
+ '<div class="card tint '+(st.c===''?'':st.c==='warn'?'sand':'')+'" style="border:0;background:'+(st.c===''?'#e4f6f0':st.c==='warn'?'#fbf1dc':'#fdeae3')+';border-inline-start:5px solid '+(st.c===''?'#2fbf9b':st.c==='warn'?'#b8842b':'#e4572e')+'">'+
+   '<div class="row sb"><div><div class="h1" style="font-size:22px">'+data.n+'</div>'+
+   '<div class="small" style="color:#1b2a27">'+data.a+' · '+(data.s==='M'?'ولد':'بنت')+'</div>'+
+   '<div class="small">'+(data.u||'')+(data.c?' · '+data.c:'')+'</div></div>'+
+   '<span class="chip '+st.c+'">'+st.t+'</span></div></div>'+
+ '<div class="grid3"><div class="stat"><div class="k">الطول</div><div class="v">'+(data.h||'—')+'</div><div class="k">سم</div></div>'+
+ '<div class="stat"><div class="k">الوزن</div><div class="v">'+(data.w||'—')+'</div><div class="k">كجم</div></div>'+
+ '<div class="stat"><div class="k">BMI</div><div class="v">'+(data.bmi||'—')+'</div><div class="k">'+st.t+'</div></div></div>'+
+ '<div class="card"><div class="h2">القياسات</div><hr>'+rows+'</div>'+
+ '<div class="card tint violet"><div class="h2">التوصيات</div><ul class="small" style="color:#1b2a27">'+
+   (st.c===''?'<li>المؤشرات في النطاق الطبيعي — كمّلوا الأنشطة اليومية.</li>':'<li>القياس محتاج مراجعة مع المختص — الصفحة دي استرشادية ومش تشخيص.</li>')+
+   '<li>ألعاب حركة ١٠ دقايق يوميًا: جري، قفز، رمي كورة.</li><li>القياس الجاي بعد ٣ شهور.</li></ul></div>'+
+ '<div class="h2" style="margin-top:18px">الاختبارات</div><div class="grid2">'+tests+'</div>'+
+ '<div class="foot">قوام · صفحة ولي الأمر · للقراءة فقط</div>';
+ app.innerHTML=html;
+}
+</script>
+</body>
+</html>
