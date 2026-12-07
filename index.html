@@ -90,15 +90,33 @@ else{
  var tests=(data.t||[]).map(function(x){return '<div class="card tint '+(x[1]===null?'sand':'sky')+'" style="padding:12px"><div class="small" style="color:#1b2a27;font-weight:700">'+x[0]+'</div><div class="h2 num" style="margin-top:2px">'+(x[1]===null?'—':x[1])+' <span class="small">'+x[2]+'</span></div><div class="small">'+(x[1]===null?'لم يتم':'المحاولات: '+x[3])+'</div></div>'}).join('');
  var rows=(data.m||[]).map(function(r){return '<div class="row sb" style="padding:9px 0;border-bottom:1px solid #e7e1d5"><div><div style="font-weight:700"><span class="num">'+r[1]+'</span> سم · <span class="num">'+r[2]+'</span> كجم</div><div class="small num">'+dmy(r[0])+'</div></div><span class="chip grey num">'+r[0].slice(8,10)+'/'+r[0].slice(5,7)+'</span></div>'}).join('');
 
- var hs=(data.m||[]).map(function(r){return [r[0],r[1],monthOf(r[0])]});
- var ws=(data.m||[]).map(function(r){return [r[0],r[2],monthOf(r[0])]});
+ function growth(pts,med,color,unit){
+   if(!pts||pts.length<1)return '';
+   var from=(data.hx&&data.hx[0])||0,to=(data.hx&&data.hx[1])||from+12;
+   var w=320,h=140,pad={t:12,r:10,b:20,l:34};
+   var all=pts.map(function(p){return p[1]}).concat((med||[]).map(function(m){return m[1]}));
+   var mn=Math.min.apply(null,all),mx=Math.max.apply(null,all);
+   var sp=mx-mn||1; mn=mn-sp*0.12; mx=mx+sp*0.12;
+   var sx=function(v){return pad.l+((v-from)/(to-from||1))*(w-pad.l-pad.r)};
+   var sy=function(v){return h-pad.b-((v-mn)/(mx-mn))*(h-pad.t-pad.b)};
+   var md=(med||[]).map(function(m,i){return (i?'L':'M')+sx(m[0]).toFixed(1)+','+sy(m[1]).toFixed(1)}).join(' ');
+   var d=pts.map(function(p,i){return (i?'L':'M')+sx(p[3]).toFixed(1)+','+sy(p[1]).toFixed(1)}).join(' ');
+   var dots=pts.map(function(p){return '<circle cx="'+sx(p[3]).toFixed(1)+'" cy="'+sy(p[1]).toFixed(1)+'" r="3.2" fill="'+color+'"/>'}).join('');
+   var ticks=[from,(from+to)/2,to].map(function(v){return '<text x="'+sx(v).toFixed(1)+'" y="'+(h-5)+'" font-size="9" fill="#6d7c78" text-anchor="middle">'+Math.round(v/12)+'س</text>'}).join('');
+   var yt=[mn,mx].map(function(v){return '<text x="'+(pad.l-6)+'" y="'+(sy(v)+3).toFixed(1)+'" font-size="9" fill="#6d7c78" text-anchor="end">'+Math.round(v)+'</text>'}).join('');
+   return '<svg class="chart" style="direction:ltr" viewBox="0 0 '+w+' '+h+'">'+
+     (md?'<path d="'+md+'" fill="none" stroke="#b9b2a3" stroke-width="1.5" stroke-dasharray="4 3"/>':'')+
+     '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linejoin="round"/>'+dots+ticks+yt+'</svg>';
+ }
+ var hs=(data.m||[]).map(function(r){return [r[0],r[1],r[2],r[3]]});
+ var ws=(data.m||[]).map(function(r){return [r[0],r[2],r[2],r[3]]});
  var mp=(data.mp||[]).map(function(r){return [r[0],r[1],monthOf(r[0])]});
  var charts='';
- if(hs.length>1||ws.length>1){
+ if(hs.length){
    charts+='<div class="card"><div class="h2">منحنيات النمو</div><div class="grid2" style="margin-top:6px">'+
-     '<div><div class="small" style="font-weight:700;color:#1b2a27">الطول (سم)</div>'+lineChart(hs,'#2d8cdb')+'</div>'+
-     '<div><div class="small" style="font-weight:700;color:#1b2a27">الوزن (كجم)</div>'+lineChart(ws,'#2fbf9b')+'</div>'+
-     '</div></div>';
+     '<div><div class="small" style="font-weight:700;color:#1b2a27">الطول (سم)</div>'+growth(hs,data.hm,'#2d8cdb')+'</div>'+
+     '<div><div class="small" style="font-weight:700;color:#1b2a27">الوزن (كجم)</div>'+growth(ws,data.wm,'#2fbf9b')+'</div>'+
+     '</div><div class="small" style="margin-top:6px">الخط المتقطع = وسيط منظمة الصحة العالمية · المحور الأفقي بالسنين</div></div>';
  }
  if(mp.length>1){
    charts+='<div class="card"><div class="row sb"><div class="h2">تطور الحركة</div><div class="small">100% = متوسط الفصل</div></div>'+lineChart(mp,'#6c5ce7','%',100)+'</div>';
