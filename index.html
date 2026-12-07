@@ -54,7 +54,7 @@ if(!data){app.innerHTML='<div class="err">الكود غير صالح. امسح �
 else{
  var st=statusOf(data.z);
  var tests=(data.t||[]).map(function(x){return '<div class="card tint '+(x[1]===null?'sand':'sky')+'" style="padding:12px"><div class="small" style="color:#1b2a27;font-weight:700">'+x[0]+'</div><div class="h2 num" style="margin-top:2px">'+(x[1]===null?'—':x[1])+' <span class="small">'+x[2]+'</span></div><div class="small">'+(x[1]===null?'لم يتم':'المحاولات: '+x[3])+'</div></div>'}).join('');
- var rows=(data.m||[]).map(function(r){return '<div class="row sb" style="padding:9px 0;border-bottom:1px solid #e7e1d5"><div><div style="font-weight:700"><span class="num">'+r[1]+'</span> سم · <span class="num">'+r[2]+'</span> كجم</div><div class="small">'+r[0]+'</div></div><span class="chip grey">'+r[0].slice(0,4)+'</span></div>'}).join('');
+ var rows=(data.m||[]).map(function(r){return '<div class="row sb" style="padding:9px 0;border-bottom:1px solid #e7e1d5"><div><div style="font-weight:700"><span class="num">'+r[1]+'</span> سم · <span class="num">'+r[2]+'</span> كجم</div><div class="small num">'+r[0].split("-").reverse().join("/")+'</div></div><span class="chip grey num">'+r[0].slice(8,10)+'/'+r[0].slice(5,7)+'</span></div>'}).join('');
  var html=''+
  '<div class="card tint '+(st.c===''?'':st.c==='warn'?'sand':'')+'" style="border:0;background:'+(st.c===''?'#e4f6f0':st.c==='warn'?'#fbf1dc':'#fdeae3')+';border-inline-start:5px solid '+(st.c===''?'#2fbf9b':st.c==='warn'?'#b8842b':'#e4572e')+'">'+
    '<div class="row sb"><div><div class="h1" style="font-size:22px">'+data.n+'</div>'+
