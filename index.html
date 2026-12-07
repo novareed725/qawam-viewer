@@ -37,6 +37,12 @@ ul{margin:6px 0 0;padding-inline-start:18px;line-height:1.9}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .foot{text-align:center;font-size:12px;color:#6d7c78;margin-top:18px}
 .err{background:#fbe9e7;color:#c0392b;border-radius:14px;padding:14px;margin-top:20px}
+.chart{width:100%;height:auto;display:block;margin-top:6px}
+.cmp{display:flex;align-items:center;gap:8px;margin-top:9px}
+.cmp .n{font-size:11.5px;font-weight:700;width:86px;flex:none;line-height:1.25}
+.cmp .bar{flex:1;height:10px;border-radius:6px;background:#efe9dd;overflow:hidden}
+.cmp .fill{height:100%;border-radius:6px}
+.cmp .v{font-size:12px;font-weight:800;width:42px;text-align:end;flex:none}
 </style>
 </head>
 <body>
@@ -50,11 +56,61 @@ var raw=location.hash.replace(/^#/,'');
 var data=null;
 try{var m=/d=([^&]+)/.exec(raw);if(m)data=JSON.parse(b64d(m[1]))}catch(e){}
 var app=document.getElementById('app');
+
+function dmy(iso){return (iso||'').split('-').reverse().join('/')}
+function monthOf(iso){var M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];var p=(iso||'').split('-');return M[parseInt(p[1],10)-1]||''}
+
+function lineChart(pts,color,unit,ref){
+  if(!pts||pts.length<2)return '';
+  var w=320,h=130,pad={t:12,r:10,b:20,l:34};
+  var ys=pts.map(function(p){return p[1]});
+  var mn=Math.min.apply(null,ys),mx=Math.max.apply(null,ys);
+  if(mn===mx){mn=mn-1;mx=mx+1}
+  if(ref!==undefined&&ref!==null){mn=Math.min(mn,ref);mx=Math.max(mx,ref)}
+  var sp=mx-mn;mn=mn-sp*0.15;mx=mx+sp*0.15;
+  var sx=function(i){return pad.l+i*(w-pad.l-pad.r)/(pts.length-1)};
+  var sy=function(v){return h-pad.b-((v-mn)/(mx-mn))*(h-pad.t-pad.b)};
+  var d=pts.map(function(p,i){return (i?'L':'M')+sx(i).toFixed(1)+','+sy(p[1]).toFixed(1)}).join(' ');
+  var area=d+' L'+sx(pts.length-1).toFixed(1)+','+(h-pad.b)+' L'+sx(0).toFixed(1)+','+(h-pad.b)+' Z';
+  var dots=pts.map(function(p,i){return '<circle cx="'+sx(i).toFixed(1)+'" cy="'+sy(p[1]).toFixed(1)+'" r="3" fill="'+color+'"/>'}).join('');
+  var labels=pts.map(function(p,i){return '<text x="'+sx(i).toFixed(1)+'" y="'+(h-5)+'" font-size="9" fill="#6d7c78" text-anchor="middle">'+p[2]+'</text>'}).join('');
+  var refLine='';
+  if(ref!==undefined&&ref!==null){refLine='<line x1="'+pad.l+'" x2="'+(w-pad.r)+'" y1="'+sy(ref).toFixed(1)+'" y2="'+sy(ref).toFixed(1)+'" stroke="#b9b2a3" stroke-dasharray="4 3"/>'}
+  var yt=[mx,mn].map(function(v){return '<text x="'+(pad.l-6)+'" y="'+(sy(v)+3).toFixed(1)+'" font-size="9" fill="#6d7c78" text-anchor="end">'+Math.round(v)+'</text>'}).join('');
+  return '<svg class="chart" style="direction:ltr" viewBox="0 0 '+w+' '+h+'">'+
+    '<defs><linearGradient id="g'+color.replace('#','')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+color+'" stop-opacity=".18"/><stop offset="100%" stop-color="'+color+'" stop-opacity=".02"/></linearGradient></defs>'+
+    '<path d="'+area+'" fill="url(#g'+color.replace('#','')+')"/>'+refLine+
+    '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round"/>'+dots+labels+yt+
+    '</svg>';
+}
+
 if(!data){app.innerHTML='<div class="err">الكود غير صالح. امسح كود التقرير تاني.</div>';}
 else{
  var st=statusOf(data.z);
  var tests=(data.t||[]).map(function(x){return '<div class="card tint '+(x[1]===null?'sand':'sky')+'" style="padding:12px"><div class="small" style="color:#1b2a27;font-weight:700">'+x[0]+'</div><div class="h2 num" style="margin-top:2px">'+(x[1]===null?'—':x[1])+' <span class="small">'+x[2]+'</span></div><div class="small">'+(x[1]===null?'لم يتم':'المحاولات: '+x[3])+'</div></div>'}).join('');
- var rows=(data.m||[]).map(function(r){return '<div class="row sb" style="padding:9px 0;border-bottom:1px solid #e7e1d5"><div><div style="font-weight:700"><span class="num">'+r[1]+'</span> سم · <span class="num">'+r[2]+'</span> كجم</div><div class="small num">'+r[0].split("-").reverse().join("/")+'</div></div><span class="chip grey num">'+r[0].slice(8,10)+'/'+r[0].slice(5,7)+'</span></div>'}).join('');
+ var rows=(data.m||[]).map(function(r){return '<div class="row sb" style="padding:9px 0;border-bottom:1px solid #e7e1d5"><div><div style="font-weight:700"><span class="num">'+r[1]+'</span> سم · <span class="num">'+r[2]+'</span> كجم</div><div class="small num">'+dmy(r[0])+'</div></div><span class="chip grey num">'+r[0].slice(8,10)+'/'+r[0].slice(5,7)+'</span></div>'}).join('');
+
+ var hs=(data.m||[]).map(function(r){return [r[0],r[1],monthOf(r[0])]});
+ var ws=(data.m||[]).map(function(r){return [r[0],r[2],monthOf(r[0])]});
+ var mp=(data.mp||[]).map(function(r){return [r[0],r[1],monthOf(r[0])]});
+ var charts='';
+ if(hs.length>1||ws.length>1){
+   charts+='<div class="card"><div class="h2">منحنيات النمو</div><div class="grid2" style="margin-top:6px">'+
+     '<div><div class="small" style="font-weight:700;color:#1b2a27">الطول (سم)</div>'+lineChart(hs,'#2d8cdb')+'</div>'+
+     '<div><div class="small" style="font-weight:700;color:#1b2a27">الوزن (كجم)</div>'+lineChart(ws,'#2fbf9b')+'</div>'+
+     '</div></div>';
+ }
+ if(mp.length>1){
+   charts+='<div class="card"><div class="row sb"><div class="h2">تطور الحركة</div><div class="small">100% = متوسط الفصل</div></div>'+lineChart(mp,'#6c5ce7','%',100)+'</div>';
+ }
+ var sn=(data.sn||[]).map(function(c){
+   var col=c[1]>=103?'#2fbf9b':(c[1]>=96?'#e9a23b':'#e4572e');
+   return '<div class="cmp"><div class="n">'+c[0]+'</div><div class="bar"><div class="fill" style="width:'+Math.min(c[1],150)/1.5+'%;background:'+col+'"></div></div><div class="v num">'+c[1]+'%</div></div>';
+ }).join('');
+ if(sn){
+   charts+='<div class="card tint violet"><div class="h2">نقاط القوة والاحتياج</div><div class="small" style="margin-top:2px;color:#1b2a27">مقارنة بمتوسط زمايله في الفصل — أخضر 103% وأكثر، برتقالي من 96% لـ102%، أحمر أقل من 96%.</div>'+sn+'</div>';
+ }
+
  var html=''+
  '<div class="card tint '+(st.c===''?'':st.c==='warn'?'sand':'')+'" style="border:0;background:'+(st.c===''?'#e4f6f0':st.c==='warn'?'#fbf1dc':'#fdeae3')+';border-inline-start:5px solid '+(st.c===''?'#2fbf9b':st.c==='warn'?'#b8842b':'#e4572e')+'">'+
    '<div class="row sb"><div><div class="h1" style="font-size:22px">'+data.n+'</div>'+
@@ -64,6 +120,7 @@ else{
  '<div class="grid3"><div class="stat"><div class="k">الطول</div><div class="v">'+(data.h||'—')+'</div><div class="k">سم</div></div>'+
  '<div class="stat"><div class="k">الوزن</div><div class="v">'+(data.w||'—')+'</div><div class="k">كجم</div></div>'+
  '<div class="stat"><div class="k">BMI</div><div class="v">'+(data.bmi||'—')+'</div><div class="k">'+st.t+'</div></div></div>'+
+ charts+
  '<div class="card"><div class="h2">القياسات</div><hr>'+rows+'</div>'+
  '<div class="card tint violet"><div class="h2">التوصيات</div><ul class="small" style="color:#1b2a27">'+
    (st.c===''?'<li>المؤشرات في النطاق الطبيعي — كمّلوا الأنشطة اليومية.</li>':'<li>القياس محتاج مراجعة مع المختص — الصفحة دي استرشادية ومش تشخيص.</li>')+
