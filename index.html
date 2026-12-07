@@ -51,7 +51,8 @@ ul{margin:6px 0 0;padding-inline-start:18px;line-height:1.9}
 <script>
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');var p=s.length%4;if(p)s+='='.repeat(4-p);return decodeURIComponent(escape(atob(s)))}
 function b64e(str){return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function statusOf(z){if(z==null)return{t:'لا يوجد',c:'grey'};if(Math.abs(z)<=1)return{t:'سليم',c:''};if(Math.abs(z)<=2)return{t:'متابعة',c:'warn'};return{t:'مراجعة',c:'danger'}}
+function statusOf(d){if(d&&d.st!=null)return d.st===0?{t:'سليم',c:''}:d.st===1?{t:'متابعة',c:'warn'}:{t:'مراجعة',c:'danger'};var z=d&&d.z;if(z==null)return{t:'لا يوجد',c:'grey'};if(Math.abs(z)<=1)return{t:'سليم',c:''};if(Math.abs(z)<=2)return{t:'متابعة',c:'warn'};return{t:'مراجعة',c:'danger'}}
+function bmiOf(d){if(d&&d.bmi!=null)return d.bmi;var h=+d.h,w=+d.w;if(!h||!w)return null;return (w/Math.pow(h/100,2)).toFixed(1)}
 var raw=location.hash.replace(/^#/,'');
 var data=null;
 try{var m=/d=([^&]+)/.exec(raw);if(m)data=JSON.parse(b64d(m[1]))}catch(e){}
@@ -88,7 +89,7 @@ function lineChart(pts,color,unit,ref){
 
 if(!data){app.innerHTML='<div class="err">الكود غير صالح. امسح كود التقرير تاني.</div>';}
 else{
- var st=statusOf(data.z);
+ var st=statusOf(data);
  var tests=(data.t||[]).map(function(x,i){return '<div class="card tint '+(x[0]===null?'sand':'sky')+'" style="padding:12px"><div class="small" style="color:#1b2a27;font-weight:700">'+(NAMES[i]||'')+'</div><div class="h2 num" style="margin-top:2px">'+(x[0]===null?'—':x[0])+' <span class="small">'+(UNITS[i]||'')+'</span></div><div class="small">'+(x[0]===null?'لم يتم':'المحاولات: '+x[1])+'</div></div>'}).join('');
  var rows=(data.m||[]).slice().sort(function(a,b){return a[0]<b[0]?1:-1}).map(function(r){return '<div class="row sb" style="padding:9px 0;border-bottom:1px solid #e7e1d5"><div><div style="font-weight:700"><span class="num">'+r[1]+'</span> سم · <span class="num">'+r[2]+'</span> كجم</div><div class="small num">'+dmy(r[0])+'</div></div><span class="chip grey num">'+r[0].slice(8,10)+'/'+r[0].slice(5,7)+'</span></div>'}).join('');
 
@@ -132,12 +133,12 @@ else{
  var html=''+
  '<div class="card tint '+(st.c===''?'':st.c==='warn'?'sand':'')+'" style="border:0;background:'+(st.c===''?'#e4f6f0':st.c==='warn'?'#fbf1dc':'#fdeae3')+';border-inline-start:5px solid '+(st.c===''?'#2fbf9b':st.c==='warn'?'#b8842b':'#e4572e')+'">'+
    '<div class="row sb"><div><div class="h1" style="font-size:22px">'+data.n+'</div>'+
-   '<div class="small" style="color:#1b2a27">'+data.a+' · '+(data.s==='M'?'ولد':'بنت')+'</div>'+
+   '<div class="small" style="color:#1b2a27">'+data.a+'</div>'+
    '<div class="small">'+(data.u||'')+(data.c?' · '+data.c:'')+'</div></div>'+
    '<span class="chip '+st.c+'">'+st.t+'</span></div></div>'+
  '<div class="grid3"><div class="stat"><div class="k">الطول</div><div class="v">'+(data.h||'—')+'</div><div class="k">سم</div></div>'+
  '<div class="stat"><div class="k">الوزن</div><div class="v">'+(data.w||'—')+'</div><div class="k">كجم</div></div>'+
- '<div class="stat"><div class="k">BMI</div><div class="v">'+(data.bmi||'—')+'</div><div class="k">'+st.t+'</div></div></div>'+
+ '<div class="stat"><div class="k">BMI</div><div class="v">'+(bmiOf(data)||'—')+'</div><div class="k">'+st.t+'</div></div></div>'+
  charts+
  '<div class="card"><div class="h2">القياسات</div><hr>'+rows+'</div>'+
  '<div class="card tint violet"><div class="h2">التوصيات</div><ul class="small" style="color:#1b2a27">'+
