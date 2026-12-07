@@ -56,6 +56,8 @@ var raw=location.hash.replace(/^#/,'');
 var data=null;
 try{var m=/d=([^&]+)/.exec(raw);if(m)data=JSON.parse(b64d(m[1]))}catch(e){}
 var app=document.getElementById('app');
+var NAMES=['جري 10م','وثب طويل','رمي كورة','مشي على خط','توازن','4×5 متر','استقبال كورة','قرفصاء'];
+var UNITS=['ثانية','سم','سم','من 10','ثانية','ثانية','من 5','تكرار'];
 
 function dmy(iso){return (iso||'').split('-').reverse().join('/')}
 function monthOf(iso){var M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];var p=(iso||'').split('-');return M[parseInt(p[1],10)-1]||''}
@@ -87,8 +89,8 @@ function lineChart(pts,color,unit,ref){
 if(!data){app.innerHTML='<div class="err">الكود غير صالح. امسح كود التقرير تاني.</div>';}
 else{
  var st=statusOf(data.z);
- var tests=(data.t||[]).map(function(x){return '<div class="card tint '+(x[1]===null?'sand':'sky')+'" style="padding:12px"><div class="small" style="color:#1b2a27;font-weight:700">'+x[0]+'</div><div class="h2 num" style="margin-top:2px">'+(x[1]===null?'—':x[1])+' <span class="small">'+x[2]+'</span></div><div class="small">'+(x[1]===null?'لم يتم':'المحاولات: '+x[3])+'</div></div>'}).join('');
- var rows=(data.m||[]).map(function(r){return '<div class="row sb" style="padding:9px 0;border-bottom:1px solid #e7e1d5"><div><div style="font-weight:700"><span class="num">'+r[1]+'</span> سم · <span class="num">'+r[2]+'</span> كجم</div><div class="small num">'+dmy(r[0])+'</div></div><span class="chip grey num">'+r[0].slice(8,10)+'/'+r[0].slice(5,7)+'</span></div>'}).join('');
+ var tests=(data.t||[]).map(function(x,i){return '<div class="card tint '+(x[0]===null?'sand':'sky')+'" style="padding:12px"><div class="small" style="color:#1b2a27;font-weight:700">'+(NAMES[i]||'')+'</div><div class="h2 num" style="margin-top:2px">'+(x[0]===null?'—':x[0])+' <span class="small">'+(UNITS[i]||'')+'</span></div><div class="small">'+(x[0]===null?'لم يتم':'المحاولات: '+x[1])+'</div></div>'}).join('');
+ var rows=(data.m||[]).slice().sort(function(a,b){return a[0]<b[0]?1:-1}).map(function(r){return '<div class="row sb" style="padding:9px 0;border-bottom:1px solid #e7e1d5"><div><div style="font-weight:700"><span class="num">'+r[1]+'</span> سم · <span class="num">'+r[2]+'</span> كجم</div><div class="small num">'+dmy(r[0])+'</div></div><span class="chip grey num">'+r[0].slice(8,10)+'/'+r[0].slice(5,7)+'</span></div>'}).join('');
 
  function growth(pts,med,color,unit){
    if(!pts||pts.length<1)return '';
@@ -113,17 +115,15 @@ else{
  var mp=(data.mp||[]).map(function(r){return [r[0],r[1],monthOf(r[0])]});
  var charts='';
  if(hs.length){
-   charts+='<div class="card"><div class="h2">منحنيات النمو</div><div class="grid2" style="margin-top:6px">'+
-     '<div><div class="small" style="font-weight:700;color:#1b2a27">الطول (سم)</div>'+growth(hs,data.hm,'#2d8cdb')+'</div>'+
-     '<div><div class="small" style="font-weight:700;color:#1b2a27">الوزن (كجم)</div>'+growth(ws,data.wm,'#2fbf9b')+'</div>'+
-     '</div><div class="small" style="margin-top:6px">الخط المتقطع = وسيط منظمة الصحة العالمية · المحور الأفقي بالسنين</div></div>';
+   charts+='<div class="card"><div class="h2">منحنى الطول</div><div class="small" style="margin-bottom:2px">سم · الخط المتقطع = وسيط منظمة الصحة العالمية</div>'+growth(hs,data.hm,'#2d8cdb')+'</div>'+
+           '<div class="card"><div class="h2">منحنى الوزن</div><div class="small" style="margin-bottom:2px">كجم · الخط المتقطع = وسيط منظمة الصحة العالمية</div>'+growth(ws,data.wm,'#2fbf9b')+'</div>';
  }
  if(mp.length>1){
    charts+='<div class="card"><div class="row sb"><div class="h2">تطور الحركة</div><div class="small">100% = متوسط الفصل</div></div>'+lineChart(mp,'#6c5ce7','%',100)+'</div>';
  }
  var sn=(data.sn||[]).map(function(c){
-   var col=c[1]>=103?'#2fbf9b':(c[1]>=96?'#e9a23b':'#e4572e');
-   return '<div class="cmp"><div class="n">'+c[0]+'</div><div class="bar"><div class="fill" style="width:'+Math.min(c[1],150)/1.5+'%;background:'+col+'"></div></div><div class="v num">'+c[1]+'%</div></div>';
+   var r=c[1],col=r>=103?'#2fbf9b':(r>=96?'#e9a23b':'#e4572e');
+   return '<div class="cmp"><div class="n">'+(NAMES[c[0]]||'')+'</div><div class="bar"><div class="fill" style="width:'+Math.min(r,150)/1.5+'%;background:'+col+'"></div></div><div class="v num">'+r+'%</div></div>';
  }).join('');
  if(sn){
    charts+='<div class="card tint violet"><div class="h2">نقاط القوة والاحتياج</div><div class="small" style="margin-top:2px;color:#1b2a27">مقارنة بمتوسط زمايله في الفصل — أخضر 103% وأكثر، برتقالي من 96% لـ102%، أحمر أقل من 96%.</div>'+sn+'</div>';
